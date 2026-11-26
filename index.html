@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<title>Registro Stimoli</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=UnifrakturCook:wght@700&display=swap">
+<style>
+/* Layout: un libro. Una colonna centrale e contenuta; quattro parti (Sommario, Sessioni, Da fare, Bibliografia).
+   Il Sommario raccoglie le indicazioni calcolate dai dati e l'elenco dei gruppi; ogni gruppo e ogni sessione si aprono come una pagina. */
+:root {
+  --bg: #F4EEE2; --page: #FBF8F1; --ink: #2A231E; --muted: #6E6457; --rule: #DCCFB7; --rule-2: #C7B795;
+  --rubric: #9B2C20; --lapis: #2D4C80; --gold: #A9843A;
+  --ok: #3C7A5E; --mix: #B07A1A; --bad: #A93224; --off: #8E877C;
+  --f-title: "Cinzel", "Trajan Pro", Georgia, serif;
+  --f-body: "EB Garamond", Garamond, Georgia, serif;
+  --f-init: "UnifrakturCook", "Old English Text MT", Georgia, serif;
+  --sp1: #7E2A20; --sp2: #2D4C80; --sp3: #3C6B54; --sp4: #6B4A2E; --sp5: #8A6A2C; --sp6: #5E3A57; --sp7: #44505C; --spine-ink: #F6EEDC; --plank: #8C6F4A;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15120E; --page: #1F1A15; --ink: #EDE4D3; --muted: #A79C8B; --rule: #3A3128; --rule-2: #4E4336;
+    --rubric: #E0806A; --lapis: #92B1E6; --gold: #D6B36A; --ok: #6DBB93; --mix: #E2AE52; --bad: #EC7B66; --off: #8F877B; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15120E; --page: #1F1A15; --ink: #EDE4D3; --muted: #A79C8B; --rule: #3A3128; --rule-2: #4E4336;
+  --rubric: #E0806A; --lapis: #92B1E6; --gold: #D6B36A; --ok: #6DBB93; --mix: #E2AE52; --bad: #EC7B66; --off: #8F877B; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 18px; line-height: 1.5;
+  padding-block: 22px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+a { color: var(--lapis); }
+:focus-visible { outline: 2px solid var(--lapis); outline-offset: 2px; }
+h1, h2, h3 { margin: 0; font-weight: 600; text-wrap: balance; }
+p { margin: 0; }
+.sc { font-family: var(--f-title); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.rub { color: var(--rubric); }
+.muted { color: var(--muted); }
+
+/* testata */
+.mast { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 6px; }
+.mast h1 { font-family: var(--f-title); font-weight: 600; font-size: clamp(1.6rem, 4.4vw, 2.4rem); letter-spacing: 0.08em; }
+.mast h1 .init { font-family: var(--f-init); color: var(--rubric); font-size: 1.35em; letter-spacing: 0; margin-right: 2px; vertical-align: -0.05em; }
+.mast .sub { font-style: italic; color: var(--muted); }
+nav.parts { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 2px; border-block: 3px double var(--rule-2); padding: 6px 0; }
+nav.parts a { font-family: var(--f-title); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; color: var(--muted); padding: 4px 14px; border-radius: 2px; }
+nav.parts a .n { color: var(--gold); margin-right: 6px; }
+nav.parts a[aria-current="page"] { color: var(--rubric); }
+nav.parts a:hover { color: var(--ink); }
+.tools { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+/* comandi */
+button { font-family: var(--f-title); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; color: var(--ink); background: var(--page); border: 1px solid var(--rule-2); border-radius: 2px; padding: 8px 14px; transition: border-color 0.15s, color 0.15s; }
+button:hover { border-color: var(--rubric); color: var(--rubric); }
+button.main { background: var(--rubric); color: var(--page); border-color: var(--rubric); }
+button.main:hover { color: var(--page); filter: brightness(1.08); }
+button.link { border: 0; background: none; padding: 2px 0; color: var(--lapis); text-transform: none; letter-spacing: 0; font-family: var(--f-body); font-size: 16px; text-decoration: underline; text-underline-offset: 3px; }
+button.danger { color: var(--bad); border-color: var(--bad); }
+button:disabled { opacity: 0.5; cursor: default; }
+input, select, textarea { font: inherit; font-size: 17px; color: var(--ink); background: var(--page); border: 1px solid var(--rule-2); border-radius: 2px; padding: 7px 10px; min-width: 0; width: 100%; }
+textarea { resize: vertical; min-height: 84px; line-height: 1.45; }
+input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--lapis) 25%, transparent); border-color: var(--lapis); }
+.field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hint { color: var(--muted); font-size: 15px; font-style: italic; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+/* pagina */
+.folio { background: var(--page); border: 1px solid var(--rule); box-shadow: 0 1px 0 var(--rule), 0 10px 30px -18px rgba(60, 40, 20, 0.35); padding: 30px 36px 34px; display: flex; flex-direction: column; gap: 22px; }
+.folio.anim { animation: rise 0.25s ease-out; }
+@keyframes rise { from { transform: translateY(6px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+.chap { display: flex; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--rule); padding-bottom: 6px; }
+.chap h2 { font-family: var(--f-title); font-size: 17px; letter-spacing: 0.1em; text-transform: uppercase; }
+.chap .num { font-family: var(--f-title); color: var(--rubric); font-size: 15px; }
+.dropcap::first-letter { font-family: var(--f-init); color: var(--rubric); float: left; font-size: 3.3em; line-height: 0.82; margin: 6px 8px 0 0; }
+
+/* sigilli (esito) */
+.seal { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; box-shadow: inset 0 0 0 2px color-mix(in srgb, #000 12%, transparent); }
+.s-bene { background: var(--ok); } .s-misto { background: var(--mix); } .s-male { background: var(--bad); } .s-non-svolto { background: var(--off); }
+.s-non-indicato { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.bigseal { width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; color: #FFFFFF; font-family: var(--f-title); font-size: 10.5px; letter-spacing: 0.08em; text-align: center; line-height: 1.15; flex: none;
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,0.35), 0 2px 6px rgba(0,0,0,0.2); transform: rotate(-8deg); }
+.bigseal.s-non-indicato { color: var(--muted); box-shadow: inset 0 0 0 2px var(--muted); }
+.folio.anim .bigseal { animation: seal 0.4s 0.15s cubic-bezier(.3,1.5,.5,1) backwards; }
+@keyframes seal { from { transform: scale(1.6) rotate(-20deg); opacity: 0; } to { transform: rotate(-8deg); opacity: 1; } }
+.verdict { font-family: var(--f-title); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+.v-bene { color: var(--ok); } .v-misto { color: var(--mix); } .v-male { color: var(--bad); } .v-non-svolto { color: var(--off); } .v-non-indicato { color: var(--muted); }
+
+/* sommario: indicazioni */
+.counsel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 32px; }
+.cbox { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cbox h3 { font-family: var(--f-title); font-size: 14px; letter-spacing: 0.1em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+.cbox h3 .mark { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: #FFFFFF; font-size: 13px; font-family: var(--f-body); font-weight: 600; flex: none; }
+.cbox ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.cbox li { padding: 8px 0; border-top: 1px dotted var(--rule-2); display: flex; flex-direction: column; gap: 1px; }
+.cbox li:first-child { border-top: 0; }
+.cbox li .what { font-weight: 600; }
+.cbox li .why { color: var(--muted); font-size: 16px; }
+.cbox li button.link { align-self: flex-start; font-size: 15px; }
+.cbox .none { color: var(--muted); font-style: italic; font-size: 16px; }
+
+/* registro dei gruppi */
+.ledger { width: 100%; border-collapse: collapse; }
+.ledger th { text-align: left; font-family: var(--f-title); font-weight: 500; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 0 10px 6px 0; border-bottom: 1px solid var(--rule-2); }
+.ledger td { padding: 9px 10px 9px 0; border-bottom: 1px dotted var(--rule-2); vertical-align: middle; }
+.ledger tbody tr { cursor: pointer; }
+.ledger tbody tr:hover td { background: color-mix(in srgb, var(--gold) 9%, transparent); }
+.ledger td.g a { color: var(--ink); text-decoration: none; font-weight: 600; }
+.ledger td.g a:hover { color: var(--rubric); }
+.seals { display: flex; gap: 3px; flex-wrap: wrap; }
+.num { font-variant-numeric: oldstyle-nums tabular-nums; }
+.tblwrap { overflow-x: auto; }
+
+/* elenco sessioni */
+.searchbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.filters select { font-size: 15px; padding: 5px 8px; }
+.month { font-family: var(--f-title); color: var(--rubric); font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; padding: 14px 0 4px; border-bottom: 1px solid var(--rule); }
+.entry { display: grid; grid-template-columns: 62px 14px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 8px 4px; border-bottom: 1px dotted var(--rule-2); text-decoration: none; color: var(--ink); }
+.entry:hover { background: color-mix(in srgb, var(--gold) 9%, transparent); }
+.entry .dt { color: var(--muted); font-variant-numeric: oldstyle-nums; white-space: nowrap; }
+.entry .gr { font-family: var(--f-title); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--lapis); }
+.entry .et { font-weight: 500; line-height: 1.3; }
+.entry .seal { transform: translateY(1px); }
+.entry .why { display: block; font-size: 14px; color: var(--muted); font-style: italic; }
+.active { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 15px; }
+mark { background: color-mix(in srgb, var(--gold) 35%, transparent); color: inherit; padding: 0 2px; }
+
+/* pagina sessione */
+.head { display: flex; gap: 20px; align-items: flex-start; justify-content: space-between; }
+.head .t { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.head h2 { font-size: 1.75rem; line-height: 1.2; font-weight: 600; }
+.brief { border-left: 3px solid var(--rubric); padding: 4px 0 4px 16px; display: flex; flex-direction: column; gap: 4px; }
+.brief p { max-width: 68ch; }
+.sec { display: flex; flex-direction: column; gap: 6px; }
+.sec > p { max-width: 70ch; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-family: var(--f-body); text-transform: none; letter-spacing: 0; font-size: 15px; padding: 1px 10px; border-radius: 12px; font-style: italic; }
+table.stim { width: 100%; border-collapse: collapse; }
+table.stim th { text-align: left; font-family: var(--f-title); font-weight: 500; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rubric); border-bottom: 1px solid var(--rule-2); padding: 0 14px 6px 0; }
+table.stim td { vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px dotted var(--rule-2); line-height: 1.4; }
+table.stim td:first-child { width: 32%; font-weight: 600; }
+.kind { display: block; font-family: var(--f-title); font-weight: 500; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--lapis); margin-top: 3px; }
+.aree { display: block; font-size: 14px; color: var(--muted); font-style: italic; margin-top: 3px; }
+.mine { display: inline-block; margin-top: 3px; font-size: 13px; color: var(--rubric); }
+.opera { display: block; font-weight: 400; font-size: 15px; color: var(--muted); margin-top: 4px; }
+details.lit summary { cursor: pointer; font-family: var(--f-title); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rubric); }
+.refs { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+.ref { font-size: 16px; line-height: 1.45; }
+.ref .cit { color: var(--muted); font-style: italic; }
+.foot { font-size: 14px; color: var(--muted); font-style: italic; }
+.back { align-self: flex-start; }
+
+/* pagina gruppo */
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.fact { border-top: 1px solid var(--rule-2); padding-top: 6px; }
+.fact .v { font-family: var(--f-title); font-size: 1.6rem; font-variant-numeric: oldstyle-nums; }
+.works td.rate { white-space: nowrap; }
+.bar { display: inline-block; height: 6px; border-radius: 3px; background: var(--ok); vertical-align: middle; margin-right: 8px; }
+
+/* da fare, bibliografia, chiedi, importa */
+.todo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.ti { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 8px 0; border-top: 1px dotted var(--rule-2); }
+.ti:first-of-type { border-top: 0; }
+.ti input { width: 17px; height: 17px; margin: 5px 0 0; accent-color: var(--rubric); }
+.ti.done .tx { text-decoration: line-through; color: var(--muted); }
+.ti .mt { font-size: 14px; color: var(--muted); font-style: italic; }
+.late { color: var(--bad); font-weight: 600; font-style: normal; }
+.bib { display: flex; flex-direction: column; }
+.bib .it { padding: 10px 0; border-top: 1px dotted var(--rule-2); display: flex; flex-direction: column; gap: 2px; }
+.bib .it:first-child { border-top: 0; }
+.ans { white-space: pre-wrap; line-height: 1.55; border-left: 3px solid var(--lapis); padding: 6px 0 6px 14px; max-height: 420px; overflow: auto; }
+.ans.busy::after { content: "…"; color: var(--rubric); }
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.form .full { grid-column: 1 / -1; }
+.checks { display: grid; gap: 3px; max-height: 200px; overflow: auto; padding: 8px; border: 1px solid var(--rule-2); }
+.checks label { display: flex; gap: 8px; align-items: flex-start; font-size: 15px; }
+.checks input, .prev input { width: auto; margin-top: 5px; accent-color: var(--rubric); }
+.prev { display: flex; flex-direction: column; gap: 6px; }
+.prev label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--rule); font-size: 16px; }
+.empty { color: var(--muted); font-style: italic; padding: 10px 0; }
+.status { text-align: center; color: var(--muted); font-size: 14px; font-style: italic; }
+
+/* testata: numeri */
+.stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
+.stat { border: 1px solid var(--rule-2); background: var(--page); padding: 5px 14px; font-family: var(--f-title); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); display: inline-flex; align-items: baseline; gap: 7px; box-shadow: 0 1px 0 var(--rule); }
+.stat b { font-family: var(--f-body); font-size: 19px; color: var(--ink); letter-spacing: 0; text-transform: none; font-weight: 600; font-variant-numeric: oldstyle-nums; }
+
+/* home: ricerca */
+.finder { gap: 16px; }
+.finder #hq { font-size: 20px; padding: 12px 16px; border-width: 1.5px; }
+.panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.panel { border: 1px solid var(--rule); padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; background: color-mix(in srgb, var(--bg) 35%, var(--page)); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-family: var(--f-body); font-size: 15.5px; text-transform: none; letter-spacing: 0; padding: 3px 11px; border-radius: 2px; background: var(--page); color: var(--ink); border: 1px solid var(--rule-2); display: inline-flex; gap: 6px; align-items: baseline; }
+.chip .c { font-size: 12.5px; color: var(--muted); font-variant-numeric: oldstyle-nums; }
+.chip[aria-pressed="true"] { background: var(--rubric); border-color: var(--rubric); color: var(--page); }
+.chip[aria-pressed="true"] .c { color: var(--page); opacity: 0.8; }
+.chip:hover { color: var(--rubric); }
+.chip:disabled { opacity: 0.35; cursor: default; }
+.chip:disabled:hover { color: var(--ink); }
+.chip[aria-pressed="true"]:hover { color: var(--page); filter: brightness(1.08); }
+.hres:empty { display: none; }
+.phead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1px solid var(--rule-2); border-radius: 2px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 4px 10px; font-size: 10.5px; background: var(--page); color: var(--muted); }
+.seg button + button { border-left: 1px solid var(--rule-2); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+.scrollbox { height: 196px; overflow-y: auto; overscroll-behavior: contain; padding: 2px 8px 14px 2px; scrollbar-width: thin; scrollbar-color: var(--rule-2) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent); mask-image: linear-gradient(to bottom, #000 82%, transparent); }
+.scrollbox::-webkit-scrollbar { width: 6px; } .scrollbox::-webkit-scrollbar-thumb { background: var(--rule-2); border-radius: 3px; }
+.hres .bk { font-size: 16px; color: var(--muted); padding: 8px 4px 0; }
+
+/* maschera del decorso */
+form.decorso { display: flex; flex-direction: column; gap: 18px; }
+form.decorso fieldset { border: 1px solid var(--rule); margin: 0; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; background: color-mix(in srgb, var(--bg) 35%, var(--page)); }
+form.decorso legend { font-family: var(--f-title); font-size: 12.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rubric); padding: 0 8px; }
+.stimrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; padding: 12px 0; border-top: 1px dotted var(--rule-2); }
+.stimrow:first-child { border-top: 0; padding-top: 0; }
+.stimrow .full { grid-column: 1 / -1; }
+.stimrow textarea { min-height: 0; }
+.operarow { display: grid; grid-template-columns: 2fr 1.5fr 1fr 1.5fr; gap: 8px; }
+
+/* libri */
+.shelfwrap { overflow-x: auto; padding-top: 8px; }
+.shelf { display: flex; align-items: flex-end; gap: 7px; padding: 0 14px; min-width: max-content; border-bottom: 12px solid var(--plank); box-shadow: 0 8px 10px -8px rgba(40, 25, 10, 0.5); }
+.spine { --c: var(--sp1); writing-mode: vertical-rl; transform: rotate(180deg); width: 58px; background: var(--c); color: var(--spine-ink); text-decoration: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 0; border-radius: 3px 3px 0 0; position: relative; flex: none;
+  background-image: linear-gradient(90deg, rgba(0,0,0,0.22), rgba(255,255,255,0.08) 35%, rgba(0,0,0,0.12)); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15); transition: transform 0.2s ease; }
+.spine::before, .spine::after { content: ""; position: absolute; left: 6px; right: 6px; height: 2px; background: var(--gold); opacity: 0.85; }
+.spine::before { top: 8px; } .spine::after { bottom: 8px; }
+.spine:hover, .spine:focus-visible { transform: rotate(180deg) translateY(10px); }
+.spine .sp-t { font-family: var(--f-title); font-size: 13.5px; letter-spacing: 0.06em; line-height: 1.15; max-height: 78%; overflow: hidden; }
+.spine .sp-a { font-family: var(--f-body); font-style: italic; font-size: 13px; opacity: 0.85; }
+.spine.st-in-corso .rib { position: absolute; left: 16px; bottom: -26px; width: 12px; height: 34px; background: var(--gold); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); transform: rotate(180deg); }
+.spine.st-prossimo { background: transparent; background-image: none; color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--rule-2); border: 1.5px dashed var(--muted); }
+.spine.st-prossimo::before, .spine.st-prossimo::after { background: var(--rule-2); }
+.badge { display: inline-block; font-family: var(--f-title); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 10px; border: 1px solid currentColor; border-radius: 2px; }
+.b-letto { color: var(--ok); } .b-in-corso { color: var(--gold); } .b-prossimo { color: var(--lapis); }
+.r-alto { color: var(--ok); } .r-basso { color: var(--bad); }
+.emerso { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-width: 72ch; }
+.emerso li { padding-left: 24px; position: relative; }
+.emerso li::before { content: "❧"; position: absolute; left: 0; color: var(--rubric); }
+table.perc td:first-child { width: 26%; }
+table.perc ul { margin: 0; padding-left: 18px; }
+table.perc li { margin-bottom: 4px; }
+.done { display: block; margin-top: 6px; font-weight: 400; font-size: 15px; }
+.prop { display: block; margin-top: 6px; font-weight: 400; font-size: 14px; font-style: italic; color: var(--muted); }
+.use { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.ubox { border-top: 2px solid var(--rule-2); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ubox ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 16.5px; }
+.ubox.warn { border-top-color: var(--bad); }
+
+@media (max-width: 760px) {
+  body { font-size: 17px; }
+  .use { grid-template-columns: minmax(0, 1fr); }
+  .stimrow, .operarow { grid-template-columns: minmax(0, 1fr); }
+  .panels { grid-template-columns: minmax(0, 1fr); }
+  .folio { padding: 20px 16px 24px; }
+  .counsel, .todo, .form { grid-template-columns: minmax(0, 1fr); }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .head { flex-direction: column-reverse; }
+  .entry { grid-template-columns: 50px 12px minmax(0, 1fr); }
+  .entry .verdict { grid-column: 3; }
+  .ledger .hide-s { display: none; }
+  table.stim thead { display: none; }
+  table.stim tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--rule-2); }
+  table.stim td, table.stim td:first-child { display: block; width: auto; border: 0; padding: 2px 0; }
+  table.stim td[data-label]::before { content: attr(data-label) ": "; font-family: var(--f-title); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rubric); }
+  .searchbar { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* schede stimolo */
+.localrow { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; flex-basis: 100%; }
+.localrow button { font-size: 11px; padding: 6px 12px; }
+option.addopt { font-weight: 700; color: var(--rubric); letter-spacing: 0.04em; }
+optgroup { font-style: italic; font-weight: 400; color: var(--muted); }
+select.adding { color: var(--rubric); font-weight: 700; border-color: var(--rubric); border-style: dashed; }
+.tag.emo { font-style: normal; border-color: var(--lapis); color: var(--lapis); }
+.panels .panel:first-child { grid-column: 1 / -1; }
+button.big { font-size: 13.5px; padding: 12px 22px; }
+.tools { gap: 12px; }
+.esiti { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.esbtn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 8px; font-size: 12px; }
+.esbtn[aria-checked="true"] { color: var(--page); }
+.esbtn[aria-checked="true"] .seal { background: var(--page); box-shadow: none; }
+.esbtn.e-bene[aria-checked="true"] { background: var(--ok); border-color: var(--ok); }
+.esbtn.e-misto[aria-checked="true"] { background: var(--mix); border-color: var(--mix); }
+.esbtn.e-male[aria-checked="true"] { background: var(--bad); border-color: var(--bad); }
+.esbtn.e-non-indicato[aria-checked="true"] { background: var(--muted); border-color: var(--muted); }
+details.card { border-bottom: 1px dotted var(--rule-2); }
+details.card > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 14px minmax(0, 1fr) auto auto; gap: 12px; align-items: baseline; padding: 10px 4px; }
+details.card > summary::-webkit-details-marker { display: none; }
+details.card > summary:hover { background: color-mix(in srgb, var(--gold) 9%, transparent); }
+details.card[open] > summary { border-bottom: 1px solid var(--rule); }
+.card .ct { display: flex; flex-direction: column; min-width: 0; }
+.card .ct .kind { margin: 0; }
+.card .tt { font-weight: 600; line-height: 1.3; }
+.card .gr { font-family: var(--f-title); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.card .seal { transform: translateY(1px); }
+.card .body { padding: 14px 4px 18px 30px; display: flex; flex-direction: column; gap: 12px; animation: rise 0.2s ease-out; }
+.six { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 10px 18px; }
+.six .k { font-family: var(--f-title); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rubric); padding-top: 4px; }
+.six .v { max-width: 68ch; line-height: 1.45; }
+.thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.thumbs img { height: 110px; width: auto; border: 1px solid var(--rule-2); display: block; }
+.allist { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.alitem { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.alitem img { height: 36px; width: auto; border: 1px solid var(--rule-2); }
+.operarow { grid-template-columns: 2fr 1.5fr 1fr; }
+input[type="file"] { padding: 6px; font-size: 15px; }
+@media (max-width: 760px) {
+  details.card > summary { grid-template-columns: 12px minmax(0, 1fr); }
+  .card .gr, .card summary .verdict { grid-column: 2; }
+  .card .body { padding-left: 4px; }
+  .six { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .six .v { margin-bottom: 8px; }
+  .operarow { grid-template-columns: minmax(0, 1fr); }
+  .esiti { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  button.big { flex: 1 1 100%; }
+}
+</style>
+<div class="wrap">
+  <header class="mast">
+    <span class="sc">Liber stimulorum</span>
+    <h1><span class="init">R</span>egistro Stimoli</h1>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </header>
+  <div class="tools" id="tools" style="border-block:3px double var(--rule-2);padding:10px 0"></div>
+  <main id="view" style="display:flex;flex-direction:column;gap:22px"><p class="empty" style="text-align:center">Apertura del registro…</p></main>
+  <p class="status" id="stat"></p>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  /* modalità autonoma (GitHub Pages): dati da dati.json, modifiche salvate nel browser */
+  var LOCAL = !window.claude, KEY = "registro-stimoli-v1", KEYB = "registro-stimoli-base-v1";
+  function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  if (LOCAL) window.claude = (function () {
+    var state = lsGet(KEY) || {}, subs = {};
+    function emit(c) { (subs[c] || []).forEach(function (f) { f({ docs: Object.keys(state[c] || {}).map(function (id) { return { id: id, data: function () { return state[c][id]; } }; }) }); }); }
+    function put(c, id, d0) { state[c] = state[c] || {}; if (d0 === null) delete state[c][id]; else state[c][id] = d0; lsSet(KEY, state); emit(c); return Promise.resolve(); }
+    var ldb = { collection: function (c) { return { onSnapshot: function (f) { (subs[c] = subs[c] || []).push(f); setTimeout(function () { emit(c); }, 0); return function () {}; },
+      doc: function (id) { return { set: function (d0) { return put(c, id, d0); }, delete: function () { return put(c, id, null); } }; } }; } };
+    return { use: function (n) { return Promise.resolve(n === "db" ? ldb : n === "user" ? { can: function () { return true; } } : null); } };
+  })();
+  var db = null, assets = null, canWrite = false, base = [], over = {}, meta = {}, ready = { b: false, d: false };
+  var ui = { q: "", f: { emo: [], tipo: [], area: [], gruppo: [], esito: [] }, open: {}, editing: null, confirm: null, shown: 30 };
+  var ESITI = { "bene": "Andata bene", "misto": "Mista", "male": "Andata male", "non indicato": "Da valutare" };
+  var VERD = { "bene": "Da riproporre", "misto": "Da potenziare", "male": "Da ripensare", "non indicato": "Da valutare" };
+  var TIPI_L = ["Musica", "Immaginazione guidata", "Quadro/immagine", "Testo letterario", "Poesia/lettera", "Scrittura", "Film/corto", "Fumetto/disegno", "Gioco cognitivo", "Discussione", "Voce/podcast", "Esercizio relazionale", "Rilassamento/respiro"];
+  var AREE_L = ["Regolazione emotiva", "Rilassamento e calma", "Espressione delle emozioni", "Consapevolezza emotiva", "Consapevolezza del presente", "Mentalizzazione e flessibilità", "Elaborazione di perdite e traumi", "Narrazione di sé e identità", "Autostima e autoefficacia", "Relazioni e confini", "Abilità sociali", "Speranza e senso", "Stimolazione cognitiva", "Autonomia"];
+  var FAC = { emo: "Emozioni scaturite o indagate", tipo: "Tipo di supporto", area: "A cosa serve", gruppo: "Gruppo", esito: "Com'è andata" };
+  var EMO_L = ["Rabbia", "Odio", "Tristezza", "Malinconia", "Nostalgia", "Paura", "Ansia", "Calma e serenità", "Amore e affetto", "Colpa", "Vergogna", "Delusione", "Frustrazione", "Solitudine", "Noia", "Speranza", "Fastidio", "Gioia", "Dolore e lutto", "Sorpresa", "Gratitudine", "Tenerezza", "Orgoglio", "Invidia", "Disgusto", "Smarrimento"];
+  var SYN = {
+    "tristezza": ["tristezza", "triste", "malinconia", "pianto", "lutto", "dolore"], "malinconia": ["malinconia", "nostalgia", "tristezza", "passato", "ricordi"],
+    "nostalgia": ["nostalgia", "malinconia", "passato", "ricordi", "idealizzazione"], "separazione": ["separazione", "lutto", "perdita", "distacco", "abbandono", "relazioni passate", "mancanza"],
+    "lutto": ["lutto", "perdita", "morte", "separazione"], "perdita": ["perdita", "lutto", "separazione", "mancanza"], "rabbia": ["rabbia", "odio", "ingiustizia", "protesta", "arrabbiato"],
+    "paura": ["paura", "ansia", "agitazione", "rifiuto"], "ansia": ["ansia", "agitazione", "paura", "calma", "rilassamento"], "colpa": ["colpa", "responsabilità", "punizione", "perdono"],
+    "delusione": ["delusione", "disillusione", "frustrazione"], "noia": ["noia", "tempo", "lentezza", "pausa", "tempo perso"], "confini": ["confini", "paletti", "limiti", "compromesso", "muri"],
+    "paletti": ["paletti", "confini", "limiti"], "famiglia": ["famiglia", "madre", "padre", "genitori"], "amore": ["amore", "affetto", "coppia", "cura", "coccole"],
+    "solitudine": ["solitudine", "isolamento", "rifiuto"], "autostima": ["autostima", "autoefficacia", "fiducia"], "calma": ["calma", "rilassamento", "serenità", "luogo sicuro", "respir"],
+    "presente": ["presente", "qui e ora", "consapevolezza del presente"], "quadro": ["quadro", "dipinto", "pittura", "gauguin", "moodboard"], "quadri": ["quadro", "dipinto", "pittura", "moodboard"],
+    "pittura": ["quadro", "dipinto"], "arte": ["quadro", "dipinto"], "musica": ["musica", "canzone", "brano"], "canzone": ["musica", "canzone", "brano"], "canzoni": ["musica", "canzone", "brano"],
+    "film": ["film", "corto", "cortometraggio", "cinema"], "cinema": ["film", "corto", "cortometraggio"], "libro": ["testo letterario", "libro", "racconto", "romanzo", "lettura"],
+    "libri": ["testo letterario", "libro", "racconto", "romanzo"], "lettura": ["testo letterario", "lettura", "libro"], "poesia": ["poesia", "lettera"], "poesie": ["poesia", "lettera"],
+    "disegno": ["fumetto", "disegno", "vignett"], "fumetto": ["fumetto", "disegno", "vignett"], "gioco": ["gioco", "giochi", "sudoku", "wordle", "parole"], "giochi": ["gioco", "sudoku", "wordle", "parole"],
+    "meditazione": ["immaginazione guidata", "meditazione", "rilassamento", "respir"], "immaginazione": ["immaginazione guidata", "immaginazione", "meditazione"],
+    "trauma": ["trauma", "elaborazione di perdite e traumi", "malattia", "lutto"], "speranza": ["speranza", "senso", "futuro"], "ricordi": ["ricordi", "passato", "storia di vita", "nostalgia"]
+  };
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function key(e) { return String(e || "non indicato").replace(/\s+/g, "-"); }
+  function seal(e) { e = ESITI[e] ? e : "non indicato"; return '<span class="seal s-' + key(e) + '" title="' + esc(VERD[e]) + '"></span>'; }
+  function today() { var t = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; }; return t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate()); }
+  function dShort(s) { if (!s) return ""; var p = String(s).split("-"); try { return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString("it-IT", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }); } catch (e) { return s; } }
+  function dotDate(s) { var p = String(s).split("-"); return p[2] + "." + p[1] + "." + p[0]; }
+  function norm(s) { return String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+  function stem(w) { w = norm(w).trim(); return w.length > 4 ? w.slice(0, -1) : w; }
+  function expand(v) { var s = stem(v), out = [v]; Object.keys(SYN).forEach(function (k) { var sk = stem(k); if (sk === s || (s.length >= 4 && norm(k).indexOf(s) === 0)) out = out.concat(SYN[k]); }); var seen = {}; return out.filter(function (t) { var n = stem(t); if (seen[n]) return false; seen[n] = 1; return true; }); }
+  function hit(text, terms) { var n = norm(text); return terms.some(function (t) { var st = stem(t); return st.length >= 2 && n.indexOf(st) >= 0; }); }
+  function cap(s) { s = String(s || ""); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function setStatus(t) { $("stat").textContent = t || ""; }
+
+  function items() {
+    var m = {}; base.forEach(function (x) { m[x.id] = x; });
+    Object.keys(over).forEach(function (id) { if (over[id].eliminato) delete m[id]; else m[id] = Object.assign({ id: id }, over[id]); });
+    return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return (b.data || "").localeCompare(a.data || "") || String(a.stimolo).localeCompare(String(b.stimolo), "it"); });
+  }
+  function find(id) { return items().filter(function (x) { return x.id === id; })[0]; }
+  function vals(x, k) { return k === "emo" ? (x.emozioni || []) : k === "tipo" ? (x.tipo ? [x.tipo] : []) : k === "area" ? (x.aree || []) : k === "gruppo" ? (x.gruppo ? [x.gruppo] : []) : [ESITI[x.esito] ? x.esito : "non indicato"]; }
+  function textOf(x) { return [(x.emozioni || []).join(" "), x.terapeuta, x.stimolo, x.tipo, x.servito, (x.aree || []).join(" "), x.andata, x.migliorerei, x.gruppo, x.contesto, (x.temi || []).join(" "), (x.opere || []).map(function (o) { return o.t + " " + (o.a || ""); }).join(" ")].join(" "); }
+  function passText(x) { var toks = (ui.q || "").trim().split(/\s+/).filter(Boolean); if (!toks.length) return true; var t = textOf(x); return toks.every(function (w) { return hit(t, expand(w)); }); }
+  function passFac(x, skip) { return Object.keys(ui.f).every(function (k) { if (k === skip || !ui.f[k].length) return true; var v = vals(x, k); return ui.f[k].some(function (s) { return v.indexOf(s) >= 0; }); }); }
+  function results() { return items().filter(function (x) { return passText(x) && passFac(x); }); }
+  function counts(k) { var c = {}, all = {}; items().forEach(function (x) { var ok = passText(x) && passFac(x, k); vals(x, k).forEach(function (v) { all[v] = 1; if (ok) c[v] = (c[v] || 0) + 1; }); }); return { c: c, keys: Object.keys(all).sort(function (a, b) { return (c[b] || 0) - (c[a] || 0) || a.localeCompare(b, "it"); }) }; }
+  function active() { return !!((ui.q || "").trim() || Object.keys(ui.f).some(function (k) { return ui.f[k].length; })); }
+
+  function opLinks(o) {
+    var q = encodeURIComponent([o.t, o.a].filter(Boolean).join(" ")), k = o.k || "", L = [], wiki = ["Wikipedia", "https://it.wikipedia.org/w/index.php?search=" + q];
+    if (k === "musica") { L.push(["YouTube", "https://www.youtube.com/results?search_query=" + q]); L.push(["Spotify", "https://open.spotify.com/search/" + q]); }
+    else if (k === "quadro") { L.push(wiki); L.push(["Immagini", "https://www.google.com/search?tbm=isch&q=" + q]); }
+    else if (k === "film" || k === "fumetto") { L.push(wiki); L.push(["YouTube", "https://www.youtube.com/results?search_query=" + q]); }
+    else { L.push(wiki); L.push(["Google Libri", "https://www.google.com/search?tbm=bks&q=" + q]); }
+    if (o.url && /^https?:\/\//.test(o.url)) L.unshift(["Link", o.url]);
+    return L;
+  }
+  function aUrl(a) { return a.url || ("/_blob/" + a.id); }
+  function matHtml(x) {
+    var h = "";
+    if (x.link && /^https?:\/\//.test(x.link)) h += '<span class="opera"><a href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(x.link.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60)) + '</a></span>';
+    h += (x.opere || []).map(function (o) { return '<span class="opera"><i>' + esc(o.t) + '</i>' + (o.a ? ', ' + esc(o.a) : '') + ' — ' + opLinks(o).map(function (l) { return '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + l[0] + '</a>'; }).join(" · ") + '</span>'; }).join("");
+    var al = x.allegati || [], imgs = al.filter(function (a) { return /^image\//.test(a.type || ""); }), oth = al.filter(function (a) { return !/^image\//.test(a.type || ""); });
+    if (imgs.length) h += '<div class="thumbs">' + imgs.map(function (a) { return '<a href="' + esc(aUrl(a)) + '" target="_blank" rel="noopener"><img src="' + esc(aUrl(a)) + '" alt="' + esc(a.name || "Immagine allegata") + '" loading="lazy"></a>'; }).join("") + '</div>';
+    h += oth.map(function (a) { return '<span class="opera">📎 <a href="' + esc(aUrl(a)) + '" target="_blank" rel="noopener">' + esc(a.name || "Allegato") + '</a></span>'; }).join("");
+    return h || '<span class="muted">Nessun link o allegato.</span>';
+  }
+  function row(label, html) { return '<div class="k">' + label + '</div><div class="v">' + html + '</div>'; }
+  function cardHtml(x) {
+    var e = ESITI[x.esito] ? x.esito : "non indicato";
+    return '<details class="card" data-id="' + esc(x.id) + '"' + (ui.open[x.id] ? " open" : "") + '><summary>' + seal(e) + '<span class="ct"><span class="kind">' + esc(x.tipo || "Senza tipo") + '</span><span class="tt">' + esc(x.stimolo) + '</span></span>' +
+      '<span class="gr">' + esc(x.gruppo || "") + '</span><span class="verdict v-' + key(e) + '">' + VERD[e] + '</span></summary><div class="body"><div class="six">' +
+      row("Per cosa mi è servito", esc(x.servito || "—") + ((x.aree || []).length ? '<span class="aree">' + x.aree.map(esc).join(" · ") + '</span>' : '')) +
+      row("Emozioni", (x.emozioni || []).length ? '<span class="tags">' + x.emozioni.map(function (t) { return '<button class="tag emo" data-emo="' + esc(t) + '">' + esc(t) + '</button>'; }).join("") + '</span>' : '<span class="muted">Non indicate.</span>') +
+      row("Com'è andata", '<b class="v-' + key(e) + '">' + VERD[e] + '.</b> ' + esc(x.andata || "Non ancora annotato.")) +
+      row("Come migliorerei", x.migliorerei ? esc(x.migliorerei) : '<span class="muted">Non ancora annotato.</span>') +
+      row("Terapeuta", x.terapeuta ? esc(x.terapeuta) : '<span class="muted">Non indicato.</span>') +
+      row("Gruppo", esc(x.gruppo || "—") + (x.data ? ' · ' + esc(dShort(x.data)) : '') + (x.contesto ? '<span class="aree">Nella sessione «' + esc(x.contesto) + '»</span>' : '')) +
+      row("Link, immagini, allegati", matHtml(x)) + '</div>' +
+      ((x.temi || []).length ? '<div class="tags">' + x.temi.map(function (t) { return '<button class="tag" data-tema="' + esc(t) + '">' + esc(t) + '</button>'; }).join("") + '</div>' : '') +
+      (canWrite ? '<div class="row" style="justify-content:flex-end"><button data-edit="' + esc(x.id) + '">Modifica</button>' + (ui.confirm === x.id ? '<button class="danger" data-del="' + esc(x.id) + '">Conferma eliminazione</button>' : '<button data-ask="' + esc(x.id) + '">Elimina</button>') + '</div>' : '') + '</div></details>';
+  }
+  function chipsHtml(k) { var c = counts(k); return c.keys.map(function (v) { var on = ui.f[k].indexOf(v) >= 0, n = c.c[v] || 0; return '<button class="chip" data-k="' + k + '" data-v="' + esc(v) + '" aria-pressed="' + on + '"' + (!on && !n ? " disabled" : "") + '>' + esc(k === "esito" ? VERD[v] : cap(v)) + '<span class="c">' + n + '</span></button>'; }).join(""); }
+  function listHtml() {
+    var r = results(), shown = r.slice(0, ui.shown);
+    return '<div class="month">' + (r.length ? r.length + (r.length === 1 ? " stimolo" : " stimoli") + (active() ? " con questi criteri" : "") : "Nessuno stimolo con questi criteri") + '</div>' + shown.map(cardHtml).join("") +
+      (r.length > shown.length ? '<button id="more" style="align-self:center;margin-top:14px">Mostra altri ' + Math.min(30, r.length - shown.length) + '</button>' : '');
+  }
+  function renderStats() {
+    var it = items(), g = {}; it.forEach(function (x) { if (x.gruppo) g[x.gruppo] = 1; });
+    var agg = (meta.registro && meta.registro.aggiornato) || it.map(function (x) { return x.data || ""; }).sort().pop();
+    $("stats").innerHTML = '<span class="stat"><b>' + it.length + '</b>stimoli</span><span class="stat"><b>' + Object.keys(g).length + '</b>gruppi</span>' + (agg ? '<span class="stat">Aggiornato <b>' + esc(dotDate(agg)) + '</b></span>' : '');
+    var ins = ui.editing === "new";
+    $("tools").innerHTML = '<button id="expBtn" class="big' + (ins ? '' : ' main') + '" aria-pressed="' + !ins + '">Esplora il database</button>' + (canWrite ? '<button id="newBtn" class="big' + (ins ? ' main' : '') + '" aria-pressed="' + ins + '">Inserisci nuovo stimolo</button>' : '');
+    $("expBtn").onclick = function () { ui.editing = null; render(); window.scrollTo(0, 0); };
+    if (LOCAL) {
+      var edited = !!(lsGet(KEY) || lsGet(KEYB));
+      $("tools").insertAdjacentHTML("beforeend", '<span class="localrow"><button id="dlBtn">Esporta dati</button><button id="upBtn">Importa dati</button><input type="file" id="upFile" accept="application/json,.json" hidden>' + (edited ? '<button id="rstBtn">Torna ai dati del sito</button>' : '') + '</span>');
+      $("dlBtn").onclick = function () { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(items(), null, 1)], { type: "application/json" })); a.download = "dati.json"; document.body.appendChild(a); a.click(); a.remove(); setStatus("Scaricato dati.json: per pubblicare le modifiche, sostituiscilo nel repository."); };
+      $("upBtn").onclick = function () { $("upFile").click(); };
+      $("upFile").onchange = function (e) { var f = e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { try { var j = JSON.parse(r.result); if (!Array.isArray(j)) throw 0; lsSet(KEYB, j); lsSet(KEY, null); location.reload(); } catch (err) { setStatus("Il file non è un dati.json valido."); } }; r.readAsText(f); };
+      if ($("rstBtn")) $("rstBtn").onclick = function () { var b = $("rstBtn"); if (b.getAttribute("data-sure")) { lsSet(KEY, null); lsSet(KEYB, null); location.reload(); } else { b.setAttribute("data-sure", "1"); b.textContent = "Confermi? Perdi le modifiche locali"; b.classList.add("danger"); } };
+    }
+    if ($("newBtn")) $("newBtn").onclick = function () { ui.editing = "new"; render(); window.scrollTo(0, 0); };
+  }
+  function render() {
+    if (!ready.b) return;
+    renderStats();
+    if (ui.editing) { $("view").innerHTML = '<article class="folio">' + formHtml(ui.editing === "new" ? null : find(ui.editing)) + '</article>'; bindForm(ui.editing === "new" ? null : find(ui.editing)); return; }
+    $("view").innerHTML = '<article class="folio finder"><div class="searchbar"><input id="q" type="search" autocomplete="off" value="' + esc(ui.q) + '" placeholder="Cerca uno stimolo, un\'emozione, un\'opera, uno scopo… (es. nostalgia, Kafka, luogo sicuro)" aria-label="Ricerca libera"><button id="clr">Azzera</button></div>' +
+      '<div class="panels">' + Object.keys(FAC).map(function (k) { return '<section class="panel"><span class="sc rub">' + FAC[k] + '</span><div class="chips" id="ch-' + k + '">' + chipsHtml(k) + '</div></section>'; }).join("") + '</div></article>' +
+      '<article class="folio" style="gap:0"><div class="chap"><span class="num">❧</span><h2>Gli stimoli</h2></div><div id="lst" style="display:flex;flex-direction:column">' + listHtml() + '</div></article>';
+    $("q").addEventListener("input", function (e) { ui.q = e.target.value; ui.shown = 30; refresh(); });
+    $("clr").addEventListener("click", function () { ui.q = ""; Object.keys(ui.f).forEach(function (k) { ui.f[k] = []; }); ui.shown = 30; render(); });
+    bindChips(); bindList();
+  }
+  function refresh() { Object.keys(FAC).forEach(function (k) { $("ch-" + k).innerHTML = chipsHtml(k); }); bindChips(); $("lst").innerHTML = listHtml(); bindList(); }
+  function bindChips() {
+    Array.prototype.forEach.call(document.querySelectorAll(".chip[data-k]"), function (b) { b.onclick = function () { var k = b.getAttribute("data-k"), v = b.getAttribute("data-v"), a = ui.f[k], i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); ui.shown = 30; refresh(); }; });
+  }
+  function bindList() {
+    var L = $("lst");
+    Array.prototype.forEach.call(L.querySelectorAll("details.card"), function (d0) { d0.addEventListener("toggle", function () { var id = d0.getAttribute("data-id"); if (d0.open) ui.open[id] = 1; else delete ui.open[id]; }); });
+    Array.prototype.forEach.call(L.querySelectorAll("[data-tema]"), function (b) { b.onclick = function () { ui.q = b.getAttribute("data-tema"); Object.keys(ui.f).forEach(function (k) { ui.f[k] = []; }); render(); window.scrollTo(0, 0); }; });
+    Array.prototype.forEach.call(L.querySelectorAll("[data-emo]"), function (b) { b.onclick = function () { ui.q = ""; Object.keys(ui.f).forEach(function (k) { ui.f[k] = []; }); ui.f.emo = [b.getAttribute("data-emo")]; render(); window.scrollTo(0, 0); }; });
+    Array.prototype.forEach.call(L.querySelectorAll("[data-edit]"), function (b) { b.onclick = function () { ui.editing = b.getAttribute("data-edit"); render(); window.scrollTo(0, 0); }; });
+    Array.prototype.forEach.call(L.querySelectorAll("[data-ask]"), function (b) { b.onclick = function () { ui.confirm = b.getAttribute("data-ask"); $("lst").innerHTML = listHtml(); bindList(); }; });
+    Array.prototype.forEach.call(L.querySelectorAll("[data-del]"), function (b) { b.onclick = function () { var id = b.getAttribute("data-del"), isBase = base.some(function (x) { return x.id === id; }); ui.confirm = null;
+      (isBase ? db.collection("stimoli").doc(id).set({ eliminato: true }) : db.collection("stimoli").doc(id).delete()).then(touch).catch(function () { setStatus("Non sono riuscito a eliminare lo stimolo."); }); }; });
+    if ($("more")) $("more").onclick = function () { ui.shown += 30; $("lst").innerHTML = listHtml(); bindList(); };
+  }
+  function touch() { if (db && canWrite) db.collection("meta").doc("registro").set({ aggiornato: today() }).catch(function () {}); }
+
+  /* ---------- maschera ---------- */
+  var formAl = [];
+  function opt(vals0, cur, empty, lab) { return (empty != null ? '<option value="">' + empty + '</option>' : '') + vals0.map(function (v) { return '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + '>' + esc(lab ? lab[v] : v) + '</option>'; }).join(""); }
+  function alHtml() { return formAl.length ? formAl.map(function (a, i) { return '<span class="alitem">' + (/^image\//.test(a.type || "") ? '<img src="' + esc(aUrl(a)) + '" alt="">' : '📎') + ' ' + esc(a.name || "Allegato") + ' <button type="button" class="link" data-rmal="' + i + '">togli</button></span>'; }).join("") : '<span class="hint">Nessun allegato.</span>'; }
+  var IND = "Sessione individuale", NEW = "__nuovo__";
+  /* tendina con le voci esistenti, più "nuovo…" che apre un campo di testo */
+  function pick(id, list, cur, newLabel, ph, fixed) {
+    fixed = fixed || []; var known = !cur || list.indexOf(cur) >= 0 || fixed.indexOf(cur) >= 0;
+    return '<select id="' + id + '" data-pick><option value="">Scegli…</option>' + fixed.map(function (g) { return '<option value="' + esc(g) + '"' + (g === cur ? " selected" : "") + '>' + esc(g) + '</option>'; }).join("") +
+      list.map(function (g) { return '<option value="' + esc(g) + '"' + (g === cur ? " selected" : "") + '>' + esc(g) + '</option>'; }).join("") + '<optgroup label="Non è nell\'elenco?"><option class="addopt" value="' + NEW + '"' + (known ? "" : " selected") + '>＋ ' + esc(newLabel.toUpperCase()) + '</option></optgroup></select>' +
+      '<input id="' + id + '-new" aria-label="' + esc(ph) + '" placeholder="' + esc(ph) + '" maxlength="60" value="' + (known ? "" : esc(cur)) + '"' + (known ? " hidden" : "") + ' style="margin-top:6px">';
+  }
+  function pickVal(id) { var v = $(id).value; return v === NEW ? ($(id + "-new").value || "").trim() : v; }
+  function emoList(cur) { var m = {}, out = EMO_L.slice(); out.forEach(function (e) { m[e] = 1; }); items().forEach(function (y) { (y.emozioni || []).forEach(function (e) { if (!m[e]) { m[e] = 1; out.push(e); } }); }); (cur || []).forEach(function (e) { if (!m[e]) { m[e] = 1; out.push(e); } }); return out; }
+  function formHtml(x) {
+    var v = x || { data: today(), esito: "non indicato", aree: [], opere: [] }, o = (v.opere || [])[0] || {}, gs = {}, tm = {}; items().forEach(function (y) { if (y.gruppo) gs[y.gruppo] = 1; if (y.terapeuta) tm[y.terapeuta] = 1; }); var ters = Object.keys(tm).sort(); var tipi = TIPI_L.slice(); items().forEach(function (y) { if (y.tipo && tipi.indexOf(y.tipo) < 0) tipi.push(y.tipo); });
+    formAl = (v.allegati || []).slice();
+    return '<form class="decorso" id="sform"><div class="chap"><span class="num">✎</span><h2>' + (x ? "Modifica dello stimolo" : "Nuovo stimolo") + '</h2></div>' +
+      '<p class="hint">Niente nomi né iniziali dei pazienti: se serve, scrivi «Paziente 1», «Paziente 2».</p>' +
+      '<fieldset><legend>1 · Che stimolo ho usato</legend><div class="form">' +
+      '<div class="field full"><label class="sc" for="f-st">Stimolo</label><input id="f-st" required maxlength="300" value="' + esc(v.stimolo) + '" placeholder="Es. «Stand by Me» in due versioni"></div>' +
+      '<div class="field"><label class="sc" for="f-tipo">Tipo di supporto</label>' + pick("f-tipo", tipi, v.tipo, "Aggiungi tipo di supporto", "Nome del nuovo tipo, es. Teatro") + '</div>' +
+      '<div class="field"><label class="sc" for="f-arg">Argomenti (con la virgola)</label><input id="f-arg" value="' + esc((v.temi || []).join(", ")) + '" placeholder="Es. rabbia, confini"></div></div></fieldset>' +
+      '<fieldset><legend>2 · Per cosa mi è servito</legend><div class="form">' +
+      '<div class="field full"><label class="sc" for="f-serv">Scopo</label><textarea id="f-serv" rows="3" placeholder="Es. Calmare il gruppo e riportarlo al presente.">' + esc(v.servito) + '</textarea></div>' +
+      '<div class="field"><label class="sc" for="f-a1">Area terapeutica</label><select id="f-a1">' + opt(AREE_L, (v.aree || [])[0], "—") + '</select></div><div class="field"><label class="sc" for="f-a2">Seconda area</label><select id="f-a2">' + opt(AREE_L, (v.aree || [])[1], "—") + '</select></div></div></fieldset>' +
+      '<fieldset><legend>3 · Emozioni scaturite o indagate</legend><div class="chips" id="f-emo">' + emoList(v.emozioni).map(function (e) { return '<button type="button" class="chip" data-emo="' + esc(e) + '" aria-pressed="' + ((v.emozioni || []).indexOf(e) >= 0) + '">' + esc(e) + '</button>'; }).join("") + '</div>' +
+      '<div class="row"><input id="f-emo-new" aria-label="Un\'altra emozione" placeholder="Un\'altra emozione…" maxlength="40" style="max-width:260px"><button type="button" id="f-emo-add">Aggiungi</button></div></fieldset>' +
+      '<fieldset><legend>4 · Com\'è andata</legend><div class="form">' +
+      '<div class="field full"><span class="sc" id="es-l">Esito</span><div class="esiti" role="radiogroup" aria-labelledby="es-l">' + Object.keys(VERD).map(function (k) { return '<button type="button" role="radio" class="esbtn e-' + key(k) + '" data-es="' + k + '" aria-checked="' + (k === (ESITI[v.esito] ? v.esito : "non indicato")) + '">' + seal(k) + VERD[k] + '</button>'; }).join("") + '</div><input type="hidden" id="f-es" value="' + esc(ESITI[v.esito] ? v.esito : "non indicato") + '"></div>' +
+      '<div class="field full"><label class="sc" for="f-and">Che cosa è successo</label><textarea id="f-and" rows="3">' + esc(v.andata) + '</textarea></div></div></fieldset>' +
+      '<fieldset><legend>5 · Come migliorerei</legend><div class="field"><textarea id="f-mig" rows="3" aria-label="Come migliorerei" placeholder="Che cosa cambierei la prossima volta.">' + esc(v.migliorerei) + '</textarea></div></fieldset>' +
+      '<fieldset><legend>6 · In che gruppo l\'ho usato</legend><div class="form">' +
+      '<div class="field"><label class="sc" for="f-gr">Gruppo</label>' + pick("f-gr", Object.keys(gs).filter(function (g) { return g !== IND; }).sort(), v.gruppo, "Aggiungi gruppo", "Nome del nuovo gruppo", [IND]) + '</div>' +
+      '<div class="field"><label class="sc" for="f-data">Data</label><input id="f-data" type="date" value="' + esc(v.data) + '"></div></div></fieldset>' +
+      '<fieldset><legend>7 · Chi l\'ha condotto</legend><div class="form"><div class="field"><label class="sc" for="f-ter">Terapeuta (iniziali)</label>' + pick("f-ter", ters, v.terapeuta, "Aggiungi terapeuta", "Iniziali, es. MC") + '</div></div></fieldset>' +
+      '<fieldset><legend>8 · Link, immagine o allegato</legend><div class="form">' +
+      '<div class="field full"><label class="sc" for="f-link">Link</label><input id="f-link" type="url" value="' + esc(v.link) + '" placeholder="https://…"></div>' +
+      '<div class="field full"><label class="sc">Opera citata (aggiunge da sola i link di ricerca)</label><div class="operarow"><input id="f-ot" placeholder="Titolo" value="' + esc(o.t) + '"><input id="f-oa" placeholder="Autore" value="' + esc(o.a) + '"><select id="f-ok">' + opt(["", "musica", "testo", "quadro", "film", "fumetto"], o.k || "", null, { "": "—", musica: "Musica", testo: "Testo", quadro: "Quadro", film: "Film", fumetto: "Fumetto" }) + '</select></div></div>' +
+      (assets ? '<div class="field full"><label class="sc" for="f-file">Immagini o allegati (PDF, foto…)</label><input id="f-file" type="file" multiple accept="image/*,application/pdf,.txt,.md,.csv"><div class="allist" id="allist">' + alHtml() + '</div></div>' : '<p class="hint full">Per immagini e allegati incolla il link nel campo qui sopra (per esempio a un file su Drive o a una foto online).</p>') + '</div></fieldset>' +
+      '<div class="row" style="justify-content:flex-end"><span class="hint" id="f-msg"></span><button type="button" id="f-cancel">Annulla</button><button type="submit" class="main" id="f-save">Salva lo stimolo</button></div></form>';
+  }
+  function bindForm(x) {
+    var f = $("sform"); if (!f) return;
+    function bindAl() { Array.prototype.forEach.call(document.querySelectorAll("[data-rmal]"), function (b) { b.onclick = function () { formAl.splice(+b.getAttribute("data-rmal"), 1); $("allist").innerHTML = alHtml(); bindAl(); }; }); }
+    bindAl();
+    $("f-cancel").onclick = function () { ui.editing = null; render(); };
+    function bindEmo() { Array.prototype.forEach.call($("f-emo").querySelectorAll(".chip"), function (b) { b.onclick = function () { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); }; }); }
+    bindEmo();
+    function addEmo() { var t = cap(($("f-emo-new").value || "").trim()); if (!t) return; var ex = Array.prototype.filter.call($("f-emo").querySelectorAll(".chip"), function (b) { return norm(b.getAttribute("data-emo")) === norm(t); })[0];
+      if (ex) ex.setAttribute("aria-pressed", "true"); else { var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.setAttribute("data-emo", t); b.setAttribute("aria-pressed", "true"); b.textContent = t; $("f-emo").appendChild(b); bindEmo(); }
+      $("f-emo-new").value = ""; }
+    $("f-emo-add").onclick = addEmo;
+    $("f-emo-new").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addEmo(); } });
+    Array.prototype.forEach.call(f.querySelectorAll("select[data-pick]"), function (sel) { sel.addEventListener("change", function () { var n = $(sel.id + "-new"); n.hidden = sel.value !== NEW; sel.classList.toggle("adding", sel.value === NEW); if (!n.hidden) n.focus(); }); sel.classList.toggle("adding", sel.value === NEW); });
+    Array.prototype.forEach.call(f.querySelectorAll(".esbtn"), function (b) { b.onclick = function () { $("f-es").value = b.getAttribute("data-es"); Array.prototype.forEach.call(f.querySelectorAll(".esbtn"), function (o) { o.setAttribute("aria-checked", o === b ? "true" : "false"); }); }; });
+    if ($("f-file")) $("f-file").addEventListener("change", function (e) {
+      var files = Array.prototype.slice.call(e.target.files || []); if (!files.length) return;
+      $("f-msg").textContent = "Carico " + files.length + (files.length === 1 ? " file…" : " file…"); $("f-save").disabled = true;
+      files.reduce(function (p, file) { return p.then(function () { if (file.size > 20 * 1024 * 1024) throw new Error("grande"); return assets.upload(file).then(function (r) { formAl.push({ id: r.id, url: r.url, name: file.name, type: r.contentType || file.type }); }); }); }, Promise.resolve())
+        .then(function () { $("f-msg").textContent = "Caricato."; }).catch(function (err) { $("f-msg").textContent = err && err.message === "grande" ? "File troppo grande (massimo 20 MB)." : "Non sono riuscito a caricare un file."; })
+        .then(function () { $("f-save").disabled = false; e.target.value = ""; $("allist").innerHTML = alHtml(); bindAl(); });
+    });
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var g = function (id) { return ($(id).value || "").trim(); }, extra = ((x && x.opere) || []).slice(1);
+      var data = { stimolo: g("f-st"), tipo: cap(pickVal("f-tipo")), servito: g("f-serv"), aree: [g("f-a1"), g("f-a2")].filter(function (a, i, arr) { return a && arr.indexOf(a) === i; }), emozioni: Array.prototype.filter.call($("f-emo").querySelectorAll(".chip"), function (b) { return b.getAttribute("aria-pressed") === "true"; }).map(function (b) { return b.getAttribute("data-emo"); }), esito: g("f-es"), andata: g("f-and"), migliorerei: g("f-mig"),
+        gruppo: pickVal("f-gr"), terapeuta: pickVal("f-ter").toUpperCase().slice(0, 6), data: g("f-data"), contesto: x ? (x.contesto || "") : "", temi: g("f-arg").split(",").map(function (t) { return t.trim().toLowerCase(); }).filter(function (t, i, a) { return t && a.indexOf(t) === i; }),
+        opere: (g("f-ot") ? [{ t: g("f-ot"), a: g("f-oa"), k: g("f-ok") || "testo" }] : []).concat(extra), link: /^https?:\/\//.test(g("f-link")) ? g("f-link") : "", allegati: formAl.slice() };
+      if (!data.gruppo) { $("f-msg").textContent = "Scegli il gruppo, oppure «Sessione individuale»."; $("f-gr").focus(); return; }
+      if (!data.terapeuta) { $("f-msg").textContent = "Indica le iniziali del terapeuta."; $("f-ter").focus(); return; }
+      var id = x ? x.id : "x-" + (data.data || today()) + "-" + Date.now().toString(36);
+      db.collection("stimoli").doc(id).set(data).then(function () { touch(); ui.editing = null; ui.open[id] = 1; render(); }).catch(function () { $("f-msg").textContent = "Non sono riuscito a salvare: controlla di avere i permessi di modifica."; });
+    });
+  }
+
+  (LOCAL && lsGet(KEYB) ? Promise.resolve(lsGet(KEYB)) : fetch("dati.json", LOCAL ? { cache: "no-store" } : undefined).then(function (r) { return r.ok ? r.json() : []; })).catch(function () { return []; }).then(function (j) { base = Array.isArray(j) ? j : []; ready.b = true; render(); });
+  window.claude.use("assets").then(function (a) { assets = a || null; }).catch(function () {});
+  Promise.all([window.claude.use("db"), window.claude.use("user")]).then(function (r) {
+    db = r[0]; var user = r[1];
+    if (!db) { setStatus("Accedi con il tuo account Claude per aggiungere o modificare stimoli."); return; }
+    canWrite = user && user.can ? user.can("data.write") !== false : true;
+    db.collection("stimoli").onSnapshot(function (snap) { over = {}; snap.docs.forEach(function (x) { over[x.id] = x.data() || {}; }); ready.d = true; if (!ui.editing) render(); }, function () {});
+    db.collection("meta").onSnapshot(function (snap) { meta = {}; snap.docs.forEach(function (x) { meta[x.id] = x.data() || {}; }); if (ready.b && !ui.editing) renderStats(); }, function () {});
+    render();
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
